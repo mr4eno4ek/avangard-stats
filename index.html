@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>КБ АВАНГАРД · статистика за 7 лет</title>
+<style>
+  :root{--ink:#0f0f10;--paper:#fafaf8;--grey:#6b6b6b;--line:#dedcd6;--red:#c8102e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+  header{padding:22px 18px 14px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--grey);font-weight:700}
+  h1{margin:8px 0 4px;font-size:clamp(24px,6vw,38px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+  .sub{color:var(--grey);font-size:14px}
+  .totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .t{border-top:2px solid var(--ink);padding-top:8px}
+  .t b{display:block;font-size:clamp(24px,7vw,36px);font-weight:800;letter-spacing:-.03em;line-height:1}
+  .t span{font-size:12px;color:var(--grey)}
+  .t.accent{border-color:var(--red)} .t.accent b{color:var(--red)}
+  nav{display:flex;gap:6px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:5}
+  nav button{font:600 13px/1 "Segoe UI",sans-serif;padding:9px 14px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  nav button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  main{padding:14px 18px 60px}
+  .search{width:100%;padding:12px 14px;border:1px solid var(--line);font:16px "Segoe UI",sans-serif;background:#fff}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+  th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;white-space:normal}
+  th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);cursor:pointer;user-select:none;background:var(--paper)}
+  th.sorted{color:var(--red)}
+  tr.top td:first-child{font-weight:700}
+  tr.top td{color:var(--red)}
+  .num{font-weight:700}
+  .note{color:var(--grey);font-size:12px;padding:14px 18px 0;line-height:1.5}
+  .cards{display:grid;gap:14px;margin-top:12px}
+  .card{border:1px solid var(--line);padding:14px}
+  .card h2{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+  .card ol{margin:0;padding-left:20px;font-size:14px}
+  .card li{margin:3px 0}
+  footer{padding:20px 18px;color:var(--grey);font-size:12px;border-top:1px solid var(--line)}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px}
+  #view{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html{overflow-x:hidden}
+  .tw table{margin-top:0}
+  @media (min-width:760px){ main{padding:18px 28px 70px} header{padding:28px 28px 16px} .totals{grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 28px} nav{padding:14px 28px} th,td{font-size:14px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">КБ Авангард · 7 лет</div>
+  <h1>Статистика клуба</h1>
+  <div class="sub">Официальные чемпионаты, сезоны 2019/20 — 2026/27. Данные на 02.12.2026.</div>
+</header>
+<div class="totals" id="totals"></div>
+<nav>
+  <button data-tab="players" aria-selected="true">Игроки</button>
+  <button data-tab="keepers">Вратари</button>
+  <button data-tab="top">Номинации</button>
+</nav>
+<main>
+  <input class="search" id="q" placeholder="Найти игрока по фамилии">
+  <div id="view"></div>
+</main>
+<div class="note">Таблица обновляется после матчей. Если ваших цифр нет — значит, матч ещё не внесён в протокол.</div>
+<footer>КБ Авангард · 26 декабря 2026 · данные из клубной сводной статистики</footer>
+<script>
+const DATA = {"players": [{"n": "Белкин Денис", "g": 112, "go": 14, "a": 30, "p": 44, "pm": 28}, {"n": "Рехмонен Евгений", "g": 109, "go": 30, "a": 43, "p": 73, "pm": 92}, {"n": "Меняйло Евгений", "g": 104, "go": 18, "a": 31, "p": 49, "pm": 26}, {"n": "Алексеев Дмитрий", "g": 99, "go": 8, "a": 24, "p": 32, "pm": 22}, {"n": "Доценко Евгений", "g": 89, "go": 27, "a": 35, "p": 62, "pm": 8}, {"n": "Залогаев Дмитрий", "g": 86, "go": 5, "a": 11, "p": 16, "pm": 14}, {"n": "Романов Андрей", "g": 84, "go": 93, "a": 49, "p": 142, "pm": 64}, {"n": "Казаков Павел", "g": 83, "go": 13, "a": 21, "p": 34, "pm": 24}, {"n": "Клименко Артем", "g": 73, "go": 20, "a": 25, "p": 45, "pm": 48}, {"n": "Лисовский Александр", "g": 73, "go": 4, "a": 2, "p": 6, "pm": 20}, {"n": "Селимов Казбек", "g": 65, "go": 4, "a": 7, "p": 11, "pm": 2}, {"n": "Клинов Денис", "g": 60, "go": 8, "a": 16, "p": 24, "pm": 95}, {"n": "Зайков Вадим", "g": 60, "go": 7, "a": 5, "p": 12, "pm": 18}, {"n": "Степанушкин Данила", "g": 59, "go": 31, "a": 26, "p": 57, "pm": 22}, {"n": "Солодовниченко Виталий", "g": 58, "go": 5, "a": 11, "p": 16, "pm": 8}, {"n": "Чикин Евгений", "g": 56, "go": 5, "a": 14, "p": 19, "pm": 20}, {"n": "Волкогонов Матвей", "g": 52, "go": 31, "a": 18, "p": 49, "pm": 44}, {"n": "Кобин Антон", "g": 49, "go": 27, "a": 19, "p": 46, "pm": 6}, {"n": "Давыдов Владислав", "g": 47, "go": 14, "a": 14, "p": 28, "pm": 22}, {"n": "Машковцев Павел", "g": 47, "go": 4, "a": 9, "p": 13, "pm": 26}, {"n": "Росляков Сергей", "g": 45, "go": 21, "a": 50, "p": 71, "pm": 26}, {"n": "Анастасин Константин", "g": 45, "go": 1, "a": 9, "p": 10, "pm": 0}, {"n": "Федяев Владислав", "g": 43, "go": 32, "a": 30, "p": 62, "pm": 34}, {"n": "Терин Евгений", "g": 42, "go": 4, "a": 13, "p": 17, "pm": 10}, {"n": "Прагер Сергей", "g": 42, "go": 5, "a": 3, "p": 8, "pm": 18}, {"n": "Судаков Дмитрий", "g": 40, "go": 2, "a": 5, "p": 7, "pm": 8}, {"n": "Ярыгин Павел", "g": 39, "go": 8, "a": 22, "p": 30, "pm": 60}, {"n": "Хайретдинов Дамир", "g": 38, "go": 2, "a": 1, "p": 3, "pm": 10}, {"n": "Сурин Максим", "g": 34, "go": 2, "a": 4, "p": 6, "pm": 12}, {"n": "Федюнин Виталий", "g": 33, "go": 3, "a": 6, "p": 9, "pm": 6}, {"n": "Воронцов Александр", "g": 33, "go": 1, "a": 4, "p": 5, "pm": 10}, {"n": "Кандыбаев Данир", "g": 31, "go": 45, "a": 19, "p": 64, "pm": 6}, {"n": "Ерин Степан", "g": 29, "go": 11, "a": 13, "p": 24, "pm": 18}, {"n": "Зотов Олег", "g": 29, "go": 9, "a": 14, "p": 23, "pm": 6}, {"n": "Давыдов Виталий", "g": 29, "go": 3, "a": 2, "p": 5, "pm": 0}, {"n": "Шаньгин Дмитрий", "g": 29, "go": 1, "a": 3, "p": 4, "pm": 6}, {"n": "Кофанов Руслан", "g": 28, "go": 47, "a": 34, "p": 81, "pm": 8}, {"n": "Аравин Артём", "g": 28, "go": 5, "a": 7, "p": 12, "pm": 40}, {"n": "Новиков Сергей", "g": 27, "go": 1, "a": 4, "p": 5, "pm": 0}, {"n": "Свитанько Вячеслав", "g": 25, "go": 4, "a": 9, "p": 13, "pm": 24}, {"n": "Хренов Эдуард", "g": 25, "go": 1, "a": 5, "p": 6, "pm": 8}, {"n": "Белов Вилен", "g": 25, "go": 6, "a": 0, "p": 6, "pm": 0}, {"n": "Егоров Роман", "g": 24, "go": 2, "a": 13, "p": 15, "pm": 8}, {"n": "Поляков Александр", "g": 23, "go": 2, "a": 8, "p": 10, "pm": 4}, {"n": "Каменский Александр", "g": 23, "go": 5, "a": 4, "p": 9, "pm": 33}, {"n": "Донских Дмитрий", "g": 23, "go": 3, "a": 5, "p": 8, "pm": 8}, {"n": "Шуленин Виктор", "g": 23, "go": 2, "a": 3, "p": 5, "pm": 18}, {"n": "Сурин Сергей", "g": 23, "go": 0, "a": 3, "p": 3, "pm": 10}, {"n": "Шмаков Максим", "g": 23, "go": 0, "a": 1, "p": 1, "pm": 2}, {"n": "Сучков Александр", "g": 23, "go": 0, "a": 0, "p": 0, "pm": 4}, {"n": "Дядык Алексей", "g": 22, "go": 7, "a": 3, "p": 10, "pm": 12}, {"n": "Чекауров Александр", "g": 19, "go": 23, "a": 8, "p": 31, "pm": 16}, {"n": "Семьянов Павел", "g": 19, "go": 5, "a": 9, "p": 14, "pm": 2}, {"n": "Поликарпов Сергей", "g": 19, "go": 9, "a": 1, "p": 10, "pm": 8}, {"n": "Алпатов Богдан", "g": 19, "go": 3, "a": 1, "p": 4, "pm": 16}, {"n": "Мурашов Даниил", "g": 19, "go": 0, "a": 0, "p": 0, "pm": 4}, {"n": "Набатчиков Олег", "g": 18, "go": 10, "a": 10, "p": 20, "pm": 0}, {"n": "Гуленков Артем", "g": 18, "go": 5, "a": 7, "p": 12, "pm": 10}, {"n": "Балалаев Владислав", "g": 18, "go": 4, "a": 3, "p": 7, "pm": 6}, {"n": "Рожнов Евгений", "g": 16, "go": 6, "a": 8, "p": 14, "pm": 32}, {"n": "Мальцев Сергей", "g": 16, "go": 4, "a": 3, "p": 7, "pm": 12}, {"n": "Леванович Данил", "g": 16, "go": 1, "a": 1, "p": 2, "pm": 4}, {"n": "Незметдинов Руслан", "g": 15, "go": 7, "a": 8, "p": 15, "pm": 12}, {"n": "Мартынов Александр", "g": 15, "go": 5, "a": 6, "p": 11, "pm": 0}, {"n": "Ланин Кирилл", "g": 15, "go": 0, "a": 0, "p": 0, "pm": 10}, {"n": "Дементьев Олег", "g": 14, "go": 6, "a": 10, "p": 16, "pm": 12}, {"n": "Удалов Данила", "g": 14, "go": 2, "a": 3, "p": 5, "pm": 0}, {"n": "Кильдишев Максим", "g": 14, "go": 4, "a": 1, "p": 5, "pm": 52}, {"n": "Григорьев Иван", "g": 14, "go": 1, "a": 1, "p": 2, "pm": 2}, {"n": "Степнов Денис", "g": 13, "go": 3, "a": 4, "p": 7, "pm": 20}, {"n": "Пашнин Тимофей", "g": 13, "go": 0, "a": 0, "p": 0, "pm": 4}, {"n": "Ефимов Евгений", "g": 12, "go": 12, "a": 21, "p": 33, "pm": 30}, {"n": "Щеглов Александр", "g": 12, "go": 12, "a": 1, "p": 13, "pm": 2}, {"n": "Буженинов Евгений", "g": 12, "go": 1, "a": 3, "p": 4, "pm": 24}, {"n": "Морозов Дмитрий", "g": 12, "go": 0, "a": 2, "p": 2, "pm": 14}, {"n": "Самойлов Владимир", "g": 11, "go": 3, "a": 4, "p": 7, "pm": 0}, {"n": "Александров Валерий", "g": 11, "go": 0, "a": 1, "p": 1, "pm": 2}, {"n": "Малев Павел", "g": 10, "go": 8, "a": 10, "p": 18, "pm": 18}, {"n": "Горшков Сергей", "g": 10, "go": 11, "a": 5, "p": 16, "pm": 4}, {"n": "Шаповалов Константин", "g": 10, "go": 5, "a": 2, "p": 7, "pm": 6}, {"n": "Ягудин Ринат", "g": 10, "go": 1, "a": 4, "p": 5, "pm": 6}, {"n": "Чурин Владимир", "g": 10, "go": 1, "a": 2, "p": 3, "pm": 2}, {"n": "Мухортов Александр", "g": 10, "go": 0, "a": 1, "p": 1, "pm": 12}, {"n": "Троицкий Андрей", "g": 10, "go": 0, "a": 0, "p": 0, "pm": 6}, {"n": "Шейнфельд Владислав", "g": 9, "go": 1, "a": 3, "p": 4, "pm": 2}, {"n": "Колев Сергей", "g": 9, "go": 1, "a": 2, "p": 3, "pm": 0}, {"n": "Рязанцев Евгений", "g": 9, "go": 0, "a": 0, "p": 0, "pm": 0}, {"n": "Мягков Илья", "g": 8, "go": 3, "a": 4, "p": 7, "pm": 8}, {"n": "Брой Дмитрий", "g": 8, "go": 1, "a": 2, "p": 3, "pm": 4}, {"n": "Кончаков Алексей", "g": 8, "go": 1, "a": 1, "p": 2, "pm": 0}, {"n": "Евсенекин Евгений", "g": 8, "go": 0, "a": 1, "p": 1, "pm": 8}, {"n": "Грачев Алексей", "g": 8, "go": 0, "a": 1, "p": 1, "pm": 2}, {"n": "Титаев Андрей", "g": 8, "go": 0, "a": 0, "p": 0, "pm": 0}, {"n": "Лохов Денис", "g": 7, "go": 0, "a": 0, "p": 0, "pm": 0}, {"n": "Андрюшин Александр", "g": 5, "go": 3, "a": 1, "p": 4, "pm": 8}, {"n": "Демидов Евгений", "g": 5, "go": 0, "a": 0, "p": 0, "pm": 0}, {"n": "Шифанов Денис", "g": 4, "go": 1, "a": 7, "p": 8, "pm": 0}, {"n": "Гоголев Евгений", "g": 4, "go": 0, "a": 0, "p": 0, "pm": 2}, {"n": "Сивков Антон", "g": 4, "go": 0, "a": 0, "p": 0, "pm": 2}, {"n": "Матнер Максим", "g": 4, "go": 0, "a": 0, "p": 0, "pm": 0}, {"n": "Краснов Алексей", "g": 3, "go": 1, "a": 1, "p": 2, "pm": 2}, {"n": "Толстокоров Алексей", "g": 3, "go": 0, "a": 0, "p": 0, "pm": 0}, {"n": "Константинов Сергей", "g": 2, "go": 4, "a": 2, "p": 6, "pm": 0}, {"n": "Луковенков Дмитрий", "g": 2, "go": 0, "a": 0, "p": 0, "pm": 2}, {"n": "Сергиенко Кирилл", "g": 2, "go": 0, "a": 0, "p": 0, "pm": 0}, {"n": "Полищук Андрей", "g": 1, "go": 0, "a": 0, "p": 0, "pm": 0}, {"n": "Савватеев Павел", "g": 1, "go": 0, "a": 0, "p": 0, "pm": 0}, {"n": "Стрекнев Даниил", "g": 1, "go": 0, "a": 0, "p": 0, "pm": 0}, {"n": "Потрясков Виктор", "g": 1, "go": 0, "a": 0, "p": 0, "pm": 0}], "keepers": [{"n": "Савин Александр", "g": 47, "mins": 2211, "sh": 1044, "ga": 156, "gaa": 4.23, "sv": 85.1}, {"n": "Новиков Василий", "g": 38, "mins": 2351, "sh": 925, "ga": 134, "gaa": 3.42, "sv": 85.5}, {"n": "Шершнев Олег", "g": 37, "mins": 1677, "sh": 932, "ga": 166, "gaa": 5.94, "sv": 82.2}, {"n": "Сурин Артем", "g": 25, "mins": 936, "sh": 519, "ga": 79, "gaa": 5.06, "sv": 84.8}, {"n": "Федоренко Максим", "g": 24, "mins": 1304, "sh": 671, "ga": 82, "gaa": 3.77, "sv": 87.8}, {"n": "Скударнов Михаил", "g": 22, "mins": 811, "sh": 247, "ga": 56, "gaa": 4.14, "sv": 77.3}, {"n": "Чечевичкин Дмитрий", "g": 18, "mins": 782, "sh": 312, "ga": 45, "gaa": 3.45, "sv": 85.6}, {"n": "Степин Никита", "g": 18, "mins": 825, "sh": 305, "ga": 36, "gaa": 2.62, "sv": 88.2}, {"n": "Шмаков Максим", "g": 17, "mins": 558, "sh": 227, "ga": 53, "gaa": 5.69, "sv": 76.7}, {"n": "Шилкин Александр", "g": 13, "mins": 720, "sh": 404, "ga": 52, "gaa": 4.33, "sv": 87.1}, {"n": "Бабичев Алексей", "g": 7, "mins": 240, "sh": 124, "ga": 17, "gaa": 4.25, "sv": 86.3}, {"n": "Ромашов Станислав", "g": 3, "mins": 147, "sh": 56, "ga": 6, "gaa": 2.44, "sv": 89.3}, {"n": "Соловьев Эдуард", "g": 2, "mins": 32, "sh": 19, "ga": 1, "gaa": 1.87, "sv": 94.7}, {"n": "Петров Никита", "g": 1, "mins": 10, "sh": 8, "ga": 2, "gaa": 12.0, "sv": 75.0}], "totals": {"players": 109, "games": 2999, "goals": 771, "assists": 872, "points": 1643, "pim": 1406, "k10": 84, "k50": 17}};
+const fmt = n => n.toLocaleString('ru-RU');
+const tabs = document.querySelectorAll('nav button');
+let tab = 'players', sortKey = 'g', sortDir = -1, query = '';
+
+function totalsBlock(){
+  const t = DATA.totals;
+  document.getElementById('totals').innerHTML = [
+    [t.players, 'игроков сыграло', 0],
+    [fmt(t.games), 'выходов на лёд', 1],
+    [fmt(t.goals), 'голов', 0],
+    [fmt(t.points), 'очков', 0],
+  ].map(([v,l,acc]) => `<div class="t ${acc?'accent':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+}
+
+function table(rows, cols, key, dir){
+  const t = DATA.totals;
+  return `<table><thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${c.k===key?'sorted':''}">${c.t}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map((r,i)=>`<tr class="${i<3&&key!=='n'&&dir===-1?'top':''}">${cols.map(c=>`<td>${c.f?c.f(r):r[c.k]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+function render(){
+  const v = document.getElementById('view');
+  if(tab==='players'){
+    const cols=[{k:'n',t:'Игрок'},{k:'g',t:'И'},{k:'go',t:'Г'},{k:'a',t:'П'},{k:'p',t:'О'},{k:'pm',t:'Ш'},{k:'gp',t:'О/И',f:r=>(r.p/r.g).toFixed(2)}];
+    let rows=DATA.players.filter(p=>p.n.toLowerCase().includes(query));
+    rows=[...rows].sort((a,b)=> (a[sortKey]>b[sortKey]?1:-1)*sortDir);
+    v.innerHTML=table(rows,cols,sortKey,sortDir);
+  } else if(tab==='keepers'){
+    const cols=[{k:'n',t:'Вратарь'},{k:'g',t:'И'},{k:'mins',t:'Мин'},{k:'sh',t:'Бр'},{k:'ga',t:'ПШ'},{k:'gaa',t:'КН'},{k:'sv',t:'%ОБ'}];
+    let rows=DATA.keepers.filter(p=>p.n.toLowerCase().includes(query));
+    rows=[...rows].sort((a,b)=> (a[sortKey]>b[sortKey]?1:-1)*sortDir);
+    v.innerHTML=table(rows,cols,sortKey,sortDir);
+  } else {
+    const top=(key,n=10)=>[...DATA.players].sort((a,b)=>b[key]-a[key]).slice(0,n);
+    const per=(key,minGames=10,n=5)=>[...DATA.players].filter(p=>p.g>=minGames).sort((a,b)=>(b[key]/b.g)-(a[key]/a.g)).slice(0,n);
+    const fmtP=(p,key)=>`${p.n} — ${key==='gp'?(p.p/p.g).toFixed(2):p[key]}`;
+    v.innerHTML=`<div class="cards">
+      <div class="card"><h2>Больше всех матчей</h2><ol>${top('g').map(p=>`<li>${fmtP(p,'g')}</li>`).join('')}</ol></div>
+      <div class="card"><h2>Голы</h2><ol>${top('go').map(p=>`<li>${fmtP(p,'go')}</li>`).join('')}</ol></div>
+      <div class="card"><h2>Передачи</h2><ol>${top('a').map(p=>`<li>${fmtP(p,'a')}</li>`).join('')}</ol></div>
+      <div class="card"><h2>Очки</h2><ol>${top('p').map(p=>`<li>${fmtP(p,'p')}</li>`).join('')}</ol></div>
+      <div class="card"><h2>Очки за игру · от 10 матчей</h2><ol>${per('p').map(p=>`<li>${p.n} — ${(p.p/p.g).toFixed(2)} (${p.g})</li>`).join('')}</ol></div>
+      <div class="card"><h2>Штрафные минуты</h2><ol>${top('pm').map(p=>`<li>${fmtP(p,'pm')}</li>`).join('')}</ol></div>
+    </div>`;
+  }
+}
+
+document.getElementById('q').addEventListener('input', e=>{ query=e.target.value.trim().toLowerCase(); render(); });
+document.addEventListener('click', e=>{
+  const th=e.target.closest('th');
+  if(th && th.dataset.k){
+    if(sortKey===th.dataset.k) sortDir*=-1; else { sortKey=th.dataset.k; sortDir= th.dataset.k==='n'?1:-1; }
+    render(); return;
+  }
+  const b=e.target.closest('nav button');
+  if(b){ tabs.forEach(x=>x.setAttribute('aria-selected', x===b)); tab=b.dataset.tab; query=''; document.getElementById('q').value=''; sortKey = tab==='keepers'?'g':'g'; sortDir=-1; render(); }
+});
+totalsBlock(); render();
+</script>
+</body>
+</html>
